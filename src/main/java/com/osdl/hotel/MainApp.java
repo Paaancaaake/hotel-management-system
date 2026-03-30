@@ -1,0 +1,128 @@
+package com.osdl.hotel;
+
+import com.osdl.hotel.controller.InventoryController;
+import com.osdl.hotel.controller.MakeBookingController;
+import com.osdl.hotel.controller.CheckInController;
+import com.osdl.hotel.controller.CheckOutController;
+import com.osdl.hotel.controller.ManageBookingController;
+import com.osdl.hotel.controller.NavigationController;
+import com.osdl.hotel.repository.BookingFileRepository;
+import com.osdl.hotel.repository.RoomOccupancyFileRepository;
+import com.osdl.hotel.repository.RoomTypeFileRepository;
+import com.osdl.hotel.service.BookingService;
+import com.osdl.hotel.service.CheckInService;
+import com.osdl.hotel.service.CheckOutService;
+import com.osdl.hotel.service.InventoryService;
+import com.osdl.hotel.service.NavigationService;
+import com.osdl.hotel.view.BookingSummaryView;
+import com.osdl.hotel.view.CheckInView;
+import com.osdl.hotel.view.CheckOutView;
+import com.osdl.hotel.view.CustomerDetailsView;
+import com.osdl.hotel.view.ManageBookingView;
+import com.osdl.hotel.view.ManageInventoryView;
+import com.osdl.hotel.view.MakeBookingView;
+import com.osdl.hotel.view.MainLayoutView;
+import java.nio.file.Path;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+
+public class MainApp extends Application {
+
+    private static final double LAPTOP_16_WIDTH = 1536;
+    private static final double LAPTOP_16_HEIGHT = 960;
+
+    @Override
+    public void start(Stage stage) {
+        NavigationService navigationService = new NavigationService();
+        MainLayoutView mainLayoutView = new MainLayoutView();
+
+        RoomTypeFileRepository roomTypeFileRepository = new RoomTypeFileRepository(Path.of("data", "room-types.txt"));
+        BookingFileRepository bookingFileRepository = new BookingFileRepository(Path.of("data", "bookings.txt"));
+        RoomOccupancyFileRepository roomOccupancyFileRepository = new RoomOccupancyFileRepository(
+            Path.of("data", "room-occupancy.txt")
+        );
+        InventoryService inventoryService = new InventoryService(roomTypeFileRepository);
+
+        BookingService bookingService = new BookingService(inventoryService, bookingFileRepository);
+        CheckInService checkInService = new CheckInService(
+            bookingService,
+            inventoryService,
+            roomOccupancyFileRepository
+        );
+        CheckOutService checkOutService = new CheckOutService(
+            bookingService,
+            inventoryService,
+            roomOccupancyFileRepository
+        );
+        MakeBookingView makeBookingView = new MakeBookingView();
+        BookingSummaryView bookingSummaryView = new BookingSummaryView();
+        CustomerDetailsView customerDetailsView = new CustomerDetailsView();
+        MakeBookingController makeBookingController = new MakeBookingController(
+            bookingService,
+            mainLayoutView,
+            makeBookingView,
+            bookingSummaryView,
+            customerDetailsView
+        );
+
+        ManageBookingView manageBookingView = new ManageBookingView();
+        ManageBookingController manageBookingController = new ManageBookingController(
+            bookingService,
+            mainLayoutView,
+            manageBookingView,
+            makeBookingController
+        );
+
+        CheckInView checkInView = new CheckInView();
+        CheckInController checkInController = new CheckInController(
+            checkInService,
+            mainLayoutView,
+            checkInView
+        );
+
+        CheckOutView checkOutView = new CheckOutView();
+        CheckOutController checkOutController = new CheckOutController(
+            checkOutService,
+            mainLayoutView,
+            checkOutView
+        );
+
+        ManageInventoryView manageInventoryView = new ManageInventoryView();
+        InventoryController inventoryController = new InventoryController(
+            inventoryService,
+            mainLayoutView,
+            manageInventoryView
+        );
+
+        NavigationController navigationController = new NavigationController(
+            navigationService,
+            mainLayoutView,
+            inventoryController,
+            makeBookingController,
+            manageBookingController,
+            checkInController,
+            checkOutController
+        );
+
+        mainLayoutView.setNavigationHandler(navigationController::onOptionSelected);
+        navigationController.initializeDefaultView();
+
+        Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
+        double startWidth = Math.min(LAPTOP_16_WIDTH, visualBounds.getWidth() * 0.98);
+        double startHeight = Math.min(LAPTOP_16_HEIGHT, visualBounds.getHeight() * 0.95);
+
+        Scene scene = new Scene(mainLayoutView.getRoot(), startWidth, startHeight);
+        stage.setTitle("Hotel Management System");
+        stage.setScene(scene);
+        stage.setMinWidth(1200);
+        stage.setMinHeight(760);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

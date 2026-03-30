@@ -1,0 +1,4 @@
+Double room	A room equipped with one double bed or two single beds, along with standard facilities for a comfortable stay.	2	5000.0	20
+Deluxe room	A more spacious and well-furnished room offering enhanced amenities, better interiors, and often a superior view compared to standard rooms.	2	8000.0	10
+Suite	A luxurious accommodation with separate living and sleeping areas, premium furnishings, and additional services, designed for comfort and privacy.	4	15000.0	5
+Villa	A luxurious, standalone accommodation designed for maximum privacy and comfort, 2 bedrooms, a spacious living area, and premium amenities such as a private garden and a swimming pool.	4	25000.0	3

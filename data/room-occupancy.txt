@@ -1,0 +1,2 @@
+146c0286-b2ac-44f2-866d-22060d0d5c39	Double room	101	true
+146c0286-b2ac-44f2-866d-22060d0d5c39	Suite	301	true

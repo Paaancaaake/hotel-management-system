@@ -1,0 +1,6 @@
+5b5227f8-21dc-4be8-8a39-4dab43e3a3fd	Double room	2026-04-02	2026-04-03	1	rohan	9972239929	rohan@gmail.com
+5b5227f8-21dc-4be8-8a39-4dab43e3a3fd	Suite	2026-04-02	2026-04-03	1	rohan	9972239929	rohan@gmail.com
+5b5227f8-21dc-4be8-8a39-4dab43e3a3fd	Villa	2026-04-02	2026-04-03	1	rohan	9972239929	rohan@gmail.com
+1c808a1d-f902-42a8-8957-293ede26a642	Villa	2026-04-04	2026-04-05	1	Raj	9900215463	raj@gmail.com
+146c0286-b2ac-44f2-866d-22060d0d5c39	Double room	2026-03-30	2026-04-01	1	arnav	9902215463	arnavgandotra2@gmail.com
+146c0286-b2ac-44f2-866d-22060d0d5c39	Suite	2026-03-30	2026-04-01	1	arnav	9902215463	arnavgandotra2@gmail.com
