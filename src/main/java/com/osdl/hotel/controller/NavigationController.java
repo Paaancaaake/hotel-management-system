@@ -40,6 +40,13 @@ public class NavigationController {
     }
 
     public void onOptionSelected(SidebarOption option) {
+        if ((option == SidebarOption.MANAGE_BOOKING
+                || option == SidebarOption.CHECK_IN
+                || option == SidebarOption.CHECK_OUT)
+                && !makeBookingController.confirmCancelModificationIfNeeded()) {
+            return;
+        }
+
         mainLayoutView.markActiveOption(option);
 
         if (option == SidebarOption.DASHBOARD) {

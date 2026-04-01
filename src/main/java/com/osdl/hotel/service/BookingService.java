@@ -100,7 +100,15 @@ public class BookingService {
                     existingRecords
             );
 
-            int currentlyAvailable = item.getRoomType().getTotalQuantity() - bookedQuantity;
+            int configuredTotalQuantity = inventoryService.getAllRoomTypes().stream()
+                .filter(roomType -> roomType.getTypeName().equals(item.getRoomType().getTypeName()))
+                .mapToInt(RoomType::getTotalQuantity)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                    "Room type not found for booking: " + item.getRoomType().getTypeName()
+                ));
+
+            int currentlyAvailable = configuredTotalQuantity - bookedQuantity;
             if (item.getQuantity() > currentlyAvailable) {
                 throw new IllegalStateException(
                         "Insufficient availability for room type "
@@ -128,12 +136,11 @@ public class BookingService {
         existingRecords.addAll(newRecords);
         bookingFileRepository.writeAll(existingRecords);
 
-        pendingModificationRecord = null;
-        pendingModificationBookingId = null;
-        pendingModificationCustomerName = null;
-        pendingModificationPhoneNumber = null;
-        pendingModificationEmailId = null;
-        pendingModificationOldBillAmount = 0.0;
+        clearPendingModificationState();
+    }
+
+    public void cancelPendingModification() {
+        clearPendingModificationState();
     }
 
     public List<BookingGroup> getBookingsByPhone(String phoneNumber) {
@@ -235,6 +242,15 @@ public class BookingService {
 
     public boolean isModificationInProgress() {
         return pendingModificationRecord != null;
+    }
+
+    private void clearPendingModificationState() {
+        pendingModificationRecord = null;
+        pendingModificationBookingId = null;
+        pendingModificationCustomerName = null;
+        pendingModificationPhoneNumber = null;
+        pendingModificationEmailId = null;
+        pendingModificationOldBillAmount = 0.0;
     }
 
     public ModificationSettlement calculateSettlement(BookingItems bookingItems) {

@@ -2,6 +2,7 @@ package com.osdl.hotel.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.osdl.hotel.model.BookingSearchInput;
@@ -14,6 +15,8 @@ import com.osdl.hotel.view.MainLayoutView;
 import com.osdl.hotel.view.MakeBookingView;
 
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 public class MakeBookingController {
 
@@ -165,6 +168,37 @@ public class MakeBookingController {
         if (this.embeddedContentHandler != null) {
             this.embeddedContentHandler.accept(makeBookingView.getRoot());
         }
+    }
+
+    public boolean confirmCancelModificationIfNeeded() {
+        if (!bookingService.isModificationInProgress()) {
+            return true;
+        }
+
+        Alert confirmationAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmationAlert.setTitle("Cancel Modification?");
+        confirmationAlert.setHeaderText("A booking modification is currently in progress.");
+        confirmationAlert.setContentText(
+                "You have not confirmed the modified booking yet. Do you want to cancel this modification?"
+        );
+
+        ButtonType cancelModificationButton = new ButtonType("Cancel Modification");
+        ButtonType continueModificationButton = new ButtonType("Continue Modification");
+        confirmationAlert.getButtonTypes().setAll(cancelModificationButton, continueModificationButton);
+
+        Optional<ButtonType> choice = confirmationAlert.showAndWait();
+        if (choice.isEmpty() || choice.get() != cancelModificationButton) {
+            return false;
+        }
+
+        bookingService.cancelPendingModification();
+        currentBookingItems = null;
+        currentSettlement = null;
+        embeddedContentHandler = null;
+        makeBookingView.clearResults();
+        bookingSummaryView.clear();
+        customerDetailsView.clearFields();
+        return true;
     }
 
     private void searchAvailableRooms(BookingSearchInput input) {
