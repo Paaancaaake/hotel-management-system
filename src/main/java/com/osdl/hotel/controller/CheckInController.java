@@ -1,10 +1,11 @@
 package com.osdl.hotel.controller;
 
+import java.util.List;
+
 import com.osdl.hotel.model.BookingGroup;
 import com.osdl.hotel.service.CheckInService;
 import com.osdl.hotel.view.CheckInView;
 import com.osdl.hotel.view.MainLayoutView;
-import java.util.List;
 
 public class CheckInController {
 
@@ -26,8 +27,8 @@ public class CheckInController {
     }
 
     public void showCheckInScreen() {
+        checkInView.resetForScreenEntry();
         mainLayoutView.showScreen("Check In", checkInView.getRoot());
-        checkInView.showSuccess("Search booking by phone number to check in.");
     }
 
     private void searchBookingsByPhone(String phoneNumber) {
@@ -51,7 +52,7 @@ public class CheckInController {
         try {
             List<String> assignedRooms = checkInService.assignRoomsAndCheckIn(bookingGroup);
             checkInView.showAssignedRooms(assignedRooms);
-            checkInView.showSuccess("Check-in completed. Rooms assigned and marked occupied.");
+            checkInView.showSuccess("Check-in completed. Generated room numbers are shown below.");
         } catch (RuntimeException exception) {
             checkInView.showError("Failed to check in: " + exception.getMessage());
         }

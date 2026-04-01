@@ -1,10 +1,12 @@
 package com.osdl.hotel.view;
 
-import com.osdl.hotel.model.BookingSearchInput;
-import com.osdl.hotel.model.RoomType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
+
+import com.osdl.hotel.model.BookingSearchInput;
+import com.osdl.hotel.model.RoomType;
+
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -59,9 +61,6 @@ public class MakeBookingView {
     private void configureLayout() {
         root.setPadding(new Insets(6, 0, 0, 0));
 
-        Label sectionTitle = new Label("Find Available Rooms");
-        sectionTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;");
-
         checkInDatePicker.setPromptText("Check In Date");
         checkOutDatePicker.setPromptText("Check Out Date");
         adultsField.setPromptText("Number of Adults");
@@ -114,7 +113,7 @@ public class MakeBookingView {
 
         statusLabel.setWrapText(true);
 
-        root.getChildren().addAll(sectionTitle, formRow, searchButton, resultsSection, statusLabel);
+        root.getChildren().addAll(formRow, searchButton, resultsSection, statusLabel);
         VBox.setVgrow(resultScrollPane, Priority.ALWAYS);
 
         clearResults();
@@ -311,7 +310,8 @@ public class MakeBookingView {
         descriptionLabel.setWrapText(true);
         descriptionLabel.setMaxWidth(Double.MAX_VALUE);
 
-        Label adultsLabel = dataLabel(String.valueOf(roomType.getNumberOfAdults()));
+        Label adultsLabel = dataLabel(adultsSymbols(roomType.getNumberOfAdults()));
+        adultsLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #111827;");
         Label priceLabel = dataLabel(String.valueOf(roomType.getPrice()));
         Label totalQuantityLabel = dataLabel(String.valueOf(roomType.getTotalQuantity()));
 
@@ -368,6 +368,13 @@ public class MakeBookingView {
         return label;
     }
 
+    private String adultsSymbols(int adultsCount) {
+        if (adultsCount <= 0) {
+            return "";
+        }
+        return "👤".repeat(adultsCount);
+    }
+
     public void clearResults() {
         resultsContainer.getChildren().clear();
         resultsSection.setVisible(false);
@@ -401,17 +408,15 @@ public class MakeBookingView {
         int totalCapacity = 0;
         
         for (javafx.scene.Node node : resultsContainer.getChildren()) {
-            if (node instanceof GridPane) {
-                GridPane row = (GridPane) node;
+            if (node instanceof GridPane row) {
                 if (row.getChildren().size() >= 6) {
                     javafx.scene.Node quantityNode = row.getChildren().get(5);
-                    if (quantityNode instanceof ComboBox) {
-                        ComboBox<Integer> quantityDropdown = (ComboBox<Integer>) quantityNode;
-                        Integer selectedQuantity = quantityDropdown.getValue();
+                    if (quantityNode instanceof ComboBox<?> quantityDropdown) {
+                        Object selectedValue = quantityDropdown.getValue();
+                        Integer selectedQuantity = selectedValue instanceof Integer value ? value : null;
                         if (selectedQuantity != null && selectedQuantity > 0) {
                             for (RoomType room : currentRoomTypes) {
-                                if (row.getChildren().get(0) instanceof Label) {
-                                    Label roomTypeLabel = (Label) row.getChildren().get(0);
+                                if (row.getChildren().get(0) instanceof Label roomTypeLabel) {
                                     if (room.getTypeName().equals(roomTypeLabel.getText())) {
                                         totalCapacity += selectedQuantity * room.getNumberOfAdults();
                                         break;
@@ -455,5 +460,14 @@ public class MakeBookingView {
             }
         }
         return bookingItems;
+    }
+
+    public void resetForScreenEntry() {
+        checkInDatePicker.setValue(null);
+        checkOutDatePicker.setValue(null);
+        adultsField.clear();
+        statusLabel.setText("");
+        clearResults();
+        validateInputsAndUpdateState();
     }
 }

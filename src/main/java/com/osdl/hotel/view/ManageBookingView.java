@@ -1,8 +1,10 @@
 package com.osdl.hotel.view;
 
-import com.osdl.hotel.model.BookingGroup;
 import java.util.List;
 import java.util.function.Consumer;
+
+import com.osdl.hotel.model.BookingGroup;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -12,12 +14,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.input.MouseEvent;
 
 public class ManageBookingView {
 
@@ -36,6 +38,7 @@ public class ManageBookingView {
 
     private List<BookingGroup> currentBookings;
     private Integer selectedRowIndex;
+    private boolean hasSearched;
 
     private Consumer<String> searchHandler;
     private Consumer<BookingGroup> cancelHandler;
@@ -56,6 +59,7 @@ public class ManageBookingView {
         this.embeddedFlowTitle = new Label("Modify Booking");
         this.statusLabel = new Label();
         this.currentBookings = List.of();
+        this.hasSearched = false;
 
         configureLayout();
     }
@@ -79,6 +83,8 @@ public class ManageBookingView {
 
         searchButton.setStyle("-fx-background-color: #0F766E; -fx-text-fill: white; -fx-font-weight: bold;");
         searchButton.setOnAction(event -> {
+            hasSearched = true;
+            refreshPostSearchVisibility();
             if (searchHandler != null) {
                 searchHandler.accept(phoneNumberField.getText());
             }
@@ -90,6 +96,8 @@ public class ManageBookingView {
         rowsContainer.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1;");
         rowsContainer.setPadding(new Insets(0));
         VBox.setVgrow(rowsContainer, Priority.ALWAYS);
+        rowsContainer.setManaged(false);
+        rowsContainer.setVisible(false);
 
         cancelBookingButton.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white; -fx-font-weight: bold;");
         cancelBookingButton.setOnAction(event -> {
@@ -117,6 +125,8 @@ public class ManageBookingView {
 
         HBox actionButtons = new HBox(10, cancelBookingButton, modifyBookingButton);
         actionButtons.setAlignment(Pos.CENTER_LEFT);
+        actionButtons.setManaged(false);
+        actionButtons.setVisible(false);
 
         cancellationSection.setStyle("-fx-background-color: #FEF2F2; -fx-border-color: #FCA5A5;");
         cancellationSection.setPadding(new Insets(10));
@@ -140,9 +150,23 @@ public class ManageBookingView {
         embeddedFlowSection.setManaged(false);
 
         statusLabel.setWrapText(true);
+        statusLabel.setManaged(false);
+        statusLabel.setVisible(false);
 
         root.getChildren().addAll(searchRow, rowsContainer, actionButtons, cancellationSection, embeddedFlowSection, statusLabel);
         rebuildRows();
+    }
+
+    private void refreshPostSearchVisibility() {
+        rowsContainer.setManaged(hasSearched);
+        rowsContainer.setVisible(hasSearched);
+        statusLabel.setManaged(hasSearched);
+        statusLabel.setVisible(hasSearched);
+
+        boolean hasBookings = hasSearched && currentBookings != null && !currentBookings.isEmpty();
+        Node actionNode = root.getChildren().get(2);
+        actionNode.setManaged(hasBookings);
+        actionNode.setVisible(hasBookings);
     }
 
     private void rebuildRows() {
@@ -246,7 +270,11 @@ public class ManageBookingView {
     }
 
     private int safeSelectedRowIndex() {
-        return selectedRowIndex == null ? -1 : selectedRowIndex;
+        Integer index = selectedRowIndex;
+        if (index == null) {
+            return -1;
+        }
+        return index;
     }
 
     private BookingGroup getSelectedBooking() {
@@ -312,6 +340,7 @@ public class ManageBookingView {
         clearEmbeddedFlow();
         hideCancellationPreview();
         rebuildRows();
+        refreshPostSearchVisibility();
     }
 
     public void showCancellationPreview(double refundAmount, int refundPercentage) {
@@ -359,5 +388,17 @@ public class ManageBookingView {
     public void showSuccess(String message) {
         statusLabel.setStyle("-fx-text-fill: #166534;");
         statusLabel.setText(message);
+    }
+
+    public void resetForScreenEntry() {
+        phoneNumberField.clear();
+        currentBookings = List.of();
+        selectedRowIndex = null;
+        hasSearched = false;
+        clearEmbeddedFlow();
+        hideCancellationPreview();
+        statusLabel.setText("");
+        rebuildRows();
+        refreshPostSearchVisibility();
     }
 }

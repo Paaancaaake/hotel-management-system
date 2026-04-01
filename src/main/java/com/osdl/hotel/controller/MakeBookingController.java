@@ -1,17 +1,18 @@
 package com.osdl.hotel.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+import java.util.function.Consumer;
+
 import com.osdl.hotel.model.BookingSearchInput;
 import com.osdl.hotel.model.ModificationSettlement;
 import com.osdl.hotel.model.RoomType;
-import com.osdl.hotel.model.SidebarOption;
 import com.osdl.hotel.service.BookingService;
 import com.osdl.hotel.view.BookingSummaryView;
 import com.osdl.hotel.view.CustomerDetailsView;
 import com.osdl.hotel.view.MainLayoutView;
 import com.osdl.hotel.view.MakeBookingView;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.function.Consumer;
+
 import javafx.scene.Parent;
 
 public class MakeBookingController {
@@ -44,15 +45,23 @@ public class MakeBookingController {
     private void wireHandlers() {
         makeBookingView.setSearchHandler(this::searchAvailableRooms);
         makeBookingView.setBookHandler(this::validateAndShowCustomerDetailsScreen);
-        customerDetailsView.setBackHandler(this::showMakeBookingScreen);
+        customerDetailsView.setBackHandler(this::showMakeBookingScreenFromBack);
         customerDetailsView.setNextHandler(this::showBookingSummaryScreen);
         bookingSummaryView.setBackHandler(this::showCustomerDetailsScreen);
         bookingSummaryView.setConfirmHandler(this::handleBookingConfirmation);
     }
 
     public void showMakeBookingScreen() {
+        makeBookingView.resetForScreenEntry();
+        showMakeBookingScreenWithCurrentState();
+    }
+
+    private void showMakeBookingScreenFromBack() {
+        showMakeBookingScreenWithCurrentState();
+    }
+
+    private void showMakeBookingScreenWithCurrentState() {
         mainLayoutView.showScreen("Make a Booking", makeBookingView.getRoot());
-        makeBookingView.clearResults();
         if (bookingService.isModificationInProgress()) {
             makeBookingView.showSuccess("Modification mode enabled. Select new rooms and proceed to booking summary.");
         } else {
@@ -139,7 +148,7 @@ public class MakeBookingController {
         try {
             bookingService.confirmBooking(currentBookingItems, customerName, phoneNumber, emailId);
             embeddedContentHandler = null;
-            navigateToHomePage();
+            showMakeBookingScreen();
             currentBookingItems = null;
             currentSettlement = null;
         } catch (RuntimeException exception) {
@@ -156,14 +165,6 @@ public class MakeBookingController {
         if (this.embeddedContentHandler != null) {
             this.embeddedContentHandler.accept(makeBookingView.getRoot());
         }
-    }
-
-    private void navigateToHomePage() {
-        mainLayoutView.markActiveOption(SidebarOption.DASHBOARD);
-        mainLayoutView.showPlaceholderMessage(
-                SidebarOption.DASHBOARD.getDisplayName(),
-                "Booking confirmed! Returning to Dashboard."
-        );
     }
 
     private void searchAvailableRooms(BookingSearchInput input) {

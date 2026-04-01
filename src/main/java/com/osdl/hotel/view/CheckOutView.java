@@ -1,7 +1,9 @@
 package com.osdl.hotel.view;
 
-import com.osdl.hotel.model.CheckOutPreview;
 import java.util.function.Consumer;
+
+import com.osdl.hotel.model.CheckOutPreview;
+
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -136,6 +138,12 @@ public class CheckOutView {
 
     public void clearRoomNumber() {
         roomNumberField.clear();
+    }
+
+    public void resetForScreenEntry() {
+        clearRoomNumber();
+        hidePreview();
+        statusLabel.setText("");
     }
 
     public void showError(String message) {

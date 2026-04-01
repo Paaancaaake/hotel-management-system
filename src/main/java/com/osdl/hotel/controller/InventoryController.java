@@ -1,12 +1,14 @@
 package com.osdl.hotel.controller;
 
+import java.util.List;
+
 import com.osdl.hotel.model.RoomType;
 import com.osdl.hotel.model.RoomTypeFormInput;
 import com.osdl.hotel.service.InventoryService;
 import com.osdl.hotel.view.MainLayoutView;
 import com.osdl.hotel.view.ManageInventoryView;
+
 import javafx.collections.FXCollections;
-import java.util.List;
 
 public class InventoryController {
 
@@ -38,8 +40,8 @@ public class InventoryController {
     }
 
     public void showManageInventoryScreen() {
+        manageInventoryView.resetForScreenEntry();
         mainLayoutView.showScreen("Manage Inventory", manageInventoryView.getRoot());
-        manageInventoryView.showTableSection();
         loadRoomTypes();
     }
 
@@ -64,7 +66,7 @@ public class InventoryController {
             );
 
             inventoryService.createRoomType(roomType);
-            manageInventoryView.clearCreateForm();
+            showManageInventoryScreen();
             manageInventoryView.showSuccess("Room type created successfully.");
         } catch (IllegalArgumentException exception) {
             manageInventoryView.showError(exception.getMessage());

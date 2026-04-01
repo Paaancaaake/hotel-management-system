@@ -1,8 +1,10 @@
 package com.osdl.hotel.view;
 
-import com.osdl.hotel.model.BookingGroup;
 import java.util.List;
 import java.util.function.Consumer;
+
+import com.osdl.hotel.model.BookingGroup;
+
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -10,9 +12,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.input.MouseEvent;
 
 public class CheckInView {
 
@@ -21,11 +23,13 @@ public class CheckInView {
     private final Button searchButton;
     private final VBox bookingsContainer;
     private final Button generateRoomsButton;
+    private final Button doneButton;
     private final VBox assignedRoomsContainer;
     private final Label statusLabel;
 
     private List<BookingGroup> currentBookings;
     private Integer selectedBookingIndex;
+    private boolean hasSearched;
 
     private Consumer<String> searchHandler;
     private Consumer<BookingGroup> generateRoomsHandler;
@@ -35,10 +39,12 @@ public class CheckInView {
         this.phoneNumberField = new TextField();
         this.searchButton = new Button("Search Bookings");
         this.bookingsContainer = new VBox(10);
-        this.generateRoomsButton = new Button("Generate Room Numbers & Check In");
+        this.generateRoomsButton = new Button("Generate Room No");
+        this.doneButton = new Button("Done");
         this.assignedRoomsContainer = new VBox(6);
         this.statusLabel = new Label();
         this.currentBookings = List.of();
+        this.hasSearched = false;
 
         configureLayout();
     }
@@ -62,6 +68,8 @@ public class CheckInView {
 
         searchButton.setStyle("-fx-background-color: #0F766E; -fx-text-fill: white; -fx-font-weight: bold;");
         searchButton.setOnAction(event -> {
+            hasSearched = true;
+            refreshPostSearchVisibility();
             if (searchHandler != null) {
                 searchHandler.accept(phoneNumberField.getText());
             }
@@ -73,18 +81,25 @@ public class CheckInView {
         bookingsContainer.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1;");
         bookingsContainer.setPadding(new Insets(10));
         VBox.setVgrow(bookingsContainer, Priority.ALWAYS);
+        bookingsContainer.setManaged(false);
+        bookingsContainer.setVisible(false);
 
         generateRoomsButton.setStyle("-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold;");
         generateRoomsButton.setOnAction(event -> {
             BookingGroup selectedBooking = getSelectedBooking();
             if (selectedBooking == null) {
-                showError("Select a booking card and then click Generate Room Numbers & Check In.");
+                showError("Select a booking card and then click Generate Room No.");
                 return;
             }
             if (generateRoomsHandler != null) {
                 generateRoomsHandler.accept(selectedBooking);
             }
         });
+        generateRoomsButton.setManaged(false);
+        generateRoomsButton.setVisible(false);
+
+        doneButton.setStyle("-fx-background-color: #0F766E; -fx-text-fill: white; -fx-font-weight: bold;");
+        doneButton.setOnAction(event -> resetForScreenEntry());
 
         assignedRoomsContainer.setStyle("-fx-background-color: #EFF6FF; -fx-border-color: #93C5FD;");
         assignedRoomsContainer.setPadding(new Insets(10));
@@ -92,9 +107,20 @@ public class CheckInView {
         assignedRoomsContainer.setVisible(false);
 
         statusLabel.setWrapText(true);
+        statusLabel.setManaged(false);
+        statusLabel.setVisible(false);
 
         root.getChildren().addAll(searchSection, bookingsContainer, generateRoomsButton, assignedRoomsContainer, statusLabel);
         rebuildBookingCards();
+    }
+
+    private void refreshPostSearchVisibility() {
+        bookingsContainer.setManaged(hasSearched);
+        bookingsContainer.setVisible(hasSearched);
+        generateRoomsButton.setManaged(hasSearched);
+        generateRoomsButton.setVisible(hasSearched);
+        statusLabel.setManaged(hasSearched);
+        statusLabel.setVisible(hasSearched);
     }
 
     private void rebuildBookingCards() {
@@ -147,7 +173,11 @@ public class CheckInView {
     }
 
     private int safeSelectedBookingIndex() {
-        return selectedBookingIndex == null ? -1 : selectedBookingIndex;
+        Integer index = selectedBookingIndex;
+        if (index == null) {
+            return -1;
+        }
+        return index;
     }
 
     private BookingGroup getSelectedBooking() {
@@ -216,6 +246,8 @@ public class CheckInView {
             assignedRoomsContainer.getChildren().add(detailLabel(assignment));
         }
 
+        assignedRoomsContainer.getChildren().add(doneButton);
+
         assignedRoomsContainer.setManaged(true);
         assignedRoomsContainer.setVisible(true);
     }
@@ -234,5 +266,16 @@ public class CheckInView {
     public void showSuccess(String message) {
         statusLabel.setStyle("-fx-text-fill: #166534;");
         statusLabel.setText(message);
+    }
+
+    public void resetForScreenEntry() {
+        phoneNumberField.clear();
+        currentBookings = List.of();
+        selectedBookingIndex = null;
+        hasSearched = false;
+        hideAssignedRooms();
+        statusLabel.setText("");
+        refreshPostSearchVisibility();
+        rebuildBookingCards();
     }
 }

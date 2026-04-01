@@ -37,9 +37,6 @@ public class CustomerDetailsView {
     private void configureLayout() {
         root.setPadding(new Insets(10, 0, 0, 0));
 
-        Label title = new Label("Customer Details");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;");
-
         customerNameField.setPromptText("Customer Name");
         phoneNumberField.setPromptText("Phone Number");
         emailField.setPromptText("Email ID");
@@ -90,7 +87,7 @@ public class CustomerDetailsView {
         HBox buttonRow = new HBox(10, backButton, nextButton);
         buttonRow.setAlignment(Pos.CENTER_LEFT);
 
-        root.getChildren().addAll(title, fields, buttonRow, statusLabel);
+        root.getChildren().addAll(fields, buttonRow, statusLabel);
     }
 
     private HBox labeledField(String labelText, TextField field) {

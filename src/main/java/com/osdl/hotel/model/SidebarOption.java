@@ -6,7 +6,6 @@ public enum SidebarOption {
     CHECK_IN("Check In"),
     CHECK_OUT("Check Out"),
     MANAGE_INVENTORY("Manage Inventory"),
-    MANAGE_EXTRA_SERVICES("Manage Extra Services"),
     DASHBOARD("Dashboard");
 
     private final String displayName;

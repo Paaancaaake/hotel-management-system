@@ -1,12 +1,5 @@
 package com.osdl.hotel.service;
 
-import com.osdl.hotel.model.BookingGroup;
-import com.osdl.hotel.model.BookingItem;
-import com.osdl.hotel.model.BookingItems;
-import com.osdl.hotel.model.BookingRecord;
-import com.osdl.hotel.model.ModificationSettlement;
-import com.osdl.hotel.model.RoomType;
-import com.osdl.hotel.repository.BookingFileRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -14,10 +7,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.osdl.hotel.model.BookingGroup;
+import com.osdl.hotel.model.BookingItem;
+import com.osdl.hotel.model.BookingItems;
+import com.osdl.hotel.model.BookingRecord;
+import com.osdl.hotel.model.ModificationSettlement;
+import com.osdl.hotel.model.RoomType;
+import com.osdl.hotel.repository.BookingFileRepository;
+import com.osdl.hotel.repository.RoomOccupancyFileRepository;
+
 public class BookingService {
 
     private final InventoryService inventoryService;
     private final BookingFileRepository bookingFileRepository;
+    private final RoomOccupancyFileRepository roomOccupancyFileRepository;
     private BookingRecord pendingModificationRecord;
     private String pendingModificationBookingId;
     private String pendingModificationCustomerName;
@@ -25,9 +28,14 @@ public class BookingService {
     private String pendingModificationEmailId;
     private double pendingModificationOldBillAmount;
 
-    public BookingService(InventoryService inventoryService, BookingFileRepository bookingFileRepository) {
+    public BookingService(
+            InventoryService inventoryService,
+            BookingFileRepository bookingFileRepository,
+            RoomOccupancyFileRepository roomOccupancyFileRepository
+    ) {
         this.inventoryService = inventoryService;
         this.bookingFileRepository = bookingFileRepository;
+        this.roomOccupancyFileRepository = roomOccupancyFileRepository;
     }
 
     public List<RoomType> searchAvailableRoomTypes(LocalDate checkInDate, LocalDate checkOutDate) {
@@ -184,7 +192,7 @@ public class BookingService {
             throw new IllegalArgumentException("No booking selected.");
         }
 
-        validateNotCheckedIn(bookingGroup);
+        validateCanCancel(bookingGroup);
 
         List<BookingRecord> existingRecords = new ArrayList<>(bookingFileRepository.readAll());
         boolean removed = existingRecords.removeIf(record -> record.getBookingId().equals(bookingGroup.getBookingId()));
@@ -208,7 +216,7 @@ public class BookingService {
             throw new IllegalArgumentException("No booking selected.");
         }
 
-        validateNotCheckedIn(bookingGroup);
+        validateCanModify(bookingGroup);
 
         List<BookingRecord> bookingRecords = bookingFileRepository.readAll().stream()
                 .filter(record -> record.getBookingId().equals(bookingGroup.getBookingId()))
@@ -253,7 +261,7 @@ public class BookingService {
             throw new IllegalArgumentException("No booking selected.");
         }
 
-        validateNotCheckedIn(bookingGroup);
+        validateCanCancel(bookingGroup);
 
         long daysBeforeCheckIn = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), bookingGroup.getCheckInDate());
         double refundRate = daysBeforeCheckIn < 7 ? 0.50 : 0.75;
@@ -288,9 +296,26 @@ public class BookingService {
                 .sum();
     }
 
-    private void validateNotCheckedIn(BookingGroup bookingGroup) {
-        if (!LocalDate.now().isBefore(bookingGroup.getCheckInDate())) {
-            throw new IllegalStateException("This booking cannot be cancelled or modified because check-in has already happened.");
+    private void validateCanCancel(BookingGroup bookingGroup) {
+        if (hasGeneratedRooms(bookingGroup.getBookingId())) {
+            throw new IllegalStateException("This booking cannot be cancelled because room numbers have already been generated or check-in has started.");
         }
+        if (LocalDate.now().isAfter(bookingGroup.getCheckInDate())) {
+            throw new IllegalStateException("This booking cannot be cancelled because check-in date has already passed.");
+        }
+    }
+
+    private void validateCanModify(BookingGroup bookingGroup) {
+        if (hasGeneratedRooms(bookingGroup.getBookingId())) {
+            throw new IllegalStateException("This booking cannot be modified because room numbers have already been generated or check-in has started.");
+        }
+        if (LocalDate.now().isAfter(bookingGroup.getCheckInDate())) {
+            throw new IllegalStateException("This booking cannot be modified because check-in date has already passed.");
+        }
+    }
+
+    private boolean hasGeneratedRooms(String bookingId) {
+        return roomOccupancyFileRepository.readAll().stream()
+                .anyMatch(record -> bookingId.equals(record.getBookingId()));
     }
 }

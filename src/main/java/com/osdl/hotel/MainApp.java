@@ -1,9 +1,12 @@
 package com.osdl.hotel;
 
-import com.osdl.hotel.controller.InventoryController;
-import com.osdl.hotel.controller.MakeBookingController;
+import java.nio.file.Path;
+
 import com.osdl.hotel.controller.CheckInController;
 import com.osdl.hotel.controller.CheckOutController;
+import com.osdl.hotel.controller.DashboardController;
+import com.osdl.hotel.controller.InventoryController;
+import com.osdl.hotel.controller.MakeBookingController;
 import com.osdl.hotel.controller.ManageBookingController;
 import com.osdl.hotel.controller.NavigationController;
 import com.osdl.hotel.repository.BookingFileRepository;
@@ -12,20 +15,22 @@ import com.osdl.hotel.repository.RoomTypeFileRepository;
 import com.osdl.hotel.service.BookingService;
 import com.osdl.hotel.service.CheckInService;
 import com.osdl.hotel.service.CheckOutService;
+import com.osdl.hotel.service.DashboardService;
 import com.osdl.hotel.service.InventoryService;
 import com.osdl.hotel.service.NavigationService;
 import com.osdl.hotel.view.BookingSummaryView;
 import com.osdl.hotel.view.CheckInView;
 import com.osdl.hotel.view.CheckOutView;
 import com.osdl.hotel.view.CustomerDetailsView;
+import com.osdl.hotel.view.DashboardView;
+import com.osdl.hotel.view.MainLayoutView;
+import com.osdl.hotel.view.MakeBookingView;
 import com.osdl.hotel.view.ManageBookingView;
 import com.osdl.hotel.view.ManageInventoryView;
-import com.osdl.hotel.view.MakeBookingView;
-import com.osdl.hotel.view.MainLayoutView;
-import java.nio.file.Path;
+
 import javafx.application.Application;
-import javafx.scene.Scene;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Scene;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
@@ -45,8 +50,13 @@ public class MainApp extends Application {
             Path.of("data", "room-occupancy.txt")
         );
         InventoryService inventoryService = new InventoryService(roomTypeFileRepository);
+        DashboardService dashboardService = new DashboardService(inventoryService, bookingFileRepository);
 
-        BookingService bookingService = new BookingService(inventoryService, bookingFileRepository);
+        BookingService bookingService = new BookingService(
+            inventoryService,
+            bookingFileRepository,
+            roomOccupancyFileRepository
+        );
         CheckInService checkInService = new CheckInService(
             bookingService,
             inventoryService,
@@ -90,6 +100,13 @@ public class MainApp extends Application {
             checkOutView
         );
 
+        DashboardView dashboardView = new DashboardView();
+        DashboardController dashboardController = new DashboardController(
+            dashboardService,
+            mainLayoutView,
+            dashboardView
+        );
+
         ManageInventoryView manageInventoryView = new ManageInventoryView();
         InventoryController inventoryController = new InventoryController(
             inventoryService,
@@ -100,6 +117,7 @@ public class MainApp extends Application {
         NavigationController navigationController = new NavigationController(
             navigationService,
             mainLayoutView,
+            dashboardController,
             inventoryController,
             makeBookingController,
             manageBookingController,

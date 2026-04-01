@@ -1,11 +1,11 @@
 package com.osdl.hotel.controller;
 
+import java.util.List;
+
 import com.osdl.hotel.model.BookingGroup;
-import com.osdl.hotel.model.SidebarOption;
 import com.osdl.hotel.service.BookingService;
 import com.osdl.hotel.view.MainLayoutView;
 import com.osdl.hotel.view.ManageBookingView;
-import java.util.List;
 
 public class ManageBookingController {
 
@@ -37,11 +37,9 @@ public class ManageBookingController {
     }
 
     public void showManageBookingScreen() {
+        manageBookingView.resetForScreenEntry();
         mainLayoutView.showScreen("Manage Booking", manageBookingView.getRoot());
-        manageBookingView.clearEmbeddedFlow();
-        manageBookingView.hideCancellationPreview();
         pendingCancellationBooking = null;
-        manageBookingView.showSuccess("Search bookings by phone number.");
     }
 
     private void searchBookingsByPhone(String phoneNumber) {
@@ -89,11 +87,7 @@ public class ManageBookingController {
             bookingService.cancelBooking(pendingCancellationBooking);
             pendingCancellationBooking = null;
             manageBookingView.hideCancellationPreview();
-            mainLayoutView.markActiveOption(SidebarOption.DASHBOARD);
-            mainLayoutView.showPlaceholderMessage(
-                    SidebarOption.DASHBOARD.getDisplayName(),
-                    "Booking cancelled successfully. Returning to Dashboard."
-            );
+            showManageBookingScreen();
         } catch (RuntimeException exception) {
             manageBookingView.showError("Failed to cancel booking: " + exception.getMessage());
         }

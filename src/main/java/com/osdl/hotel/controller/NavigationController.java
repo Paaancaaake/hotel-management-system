@@ -8,6 +8,7 @@ public class NavigationController {
 
     private final NavigationService navigationService;
     private final MainLayoutView mainLayoutView;
+    private final DashboardController dashboardController;
     private final InventoryController inventoryController;
     private final MakeBookingController makeBookingController;
     private final ManageBookingController manageBookingController;
@@ -17,6 +18,7 @@ public class NavigationController {
     public NavigationController(
             NavigationService navigationService,
             MainLayoutView mainLayoutView,
+            DashboardController dashboardController,
             InventoryController inventoryController,
             MakeBookingController makeBookingController,
             ManageBookingController manageBookingController,
@@ -25,6 +27,7 @@ public class NavigationController {
     ) {
         this.navigationService = navigationService;
         this.mainLayoutView = mainLayoutView;
+        this.dashboardController = dashboardController;
         this.inventoryController = inventoryController;
         this.makeBookingController = makeBookingController;
         this.manageBookingController = manageBookingController;
@@ -33,11 +36,16 @@ public class NavigationController {
     }
 
     public void initializeDefaultView() {
-        onOptionSelected(SidebarOption.DASHBOARD);
+        mainLayoutView.showLandingScreen();
     }
 
     public void onOptionSelected(SidebarOption option) {
         mainLayoutView.markActiveOption(option);
+
+        if (option == SidebarOption.DASHBOARD) {
+            dashboardController.showDashboardScreen();
+            return;
+        }
 
         if (option == SidebarOption.MANAGE_INVENTORY) {
             inventoryController.showManageInventoryScreen();

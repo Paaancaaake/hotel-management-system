@@ -27,7 +27,7 @@ public class CheckOutController {
 
     public void showCheckOutScreen() {
         pendingRoomNumber = null;
-        checkOutView.hidePreview();
+        checkOutView.resetForScreenEntry();
         checkOutView.showSuccess("Enter occupied room number and fetch final bill.");
         mainLayoutView.showScreen("Check Out", checkOutView.getRoot());
     }
@@ -53,10 +53,7 @@ public class CheckOutController {
 
         try {
             checkOutService.confirmCheckOut(roomNumberFromInput);
-            pendingRoomNumber = null;
-            checkOutView.hidePreview();
-            checkOutView.clearRoomNumber();
-            checkOutView.showSuccess("Check-out completed. Room marked unoccupied.");
+            showCheckOutScreen();
         } catch (RuntimeException exception) {
             checkOutView.showError("Failed to complete check-out: " + exception.getMessage());
         }

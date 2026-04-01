@@ -1,9 +1,11 @@
 package com.osdl.hotel.view;
 
-import com.osdl.hotel.model.RoomType;
-import com.osdl.hotel.model.RoomTypeFormInput;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import com.osdl.hotel.model.RoomType;
+import com.osdl.hotel.model.RoomTypeFormInput;
+
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,12 +15,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.input.MouseEvent;
 
 public class ManageInventoryView {
 
@@ -301,7 +303,11 @@ public class ManageInventoryView {
     }
 
     private int safeSelectedRowIndex() {
-        return selectedRowIndex == null ? -1 : selectedRowIndex;
+        Integer index = selectedRowIndex;
+        if (index == null) {
+            return -1;
+        }
+        return index;
     }
 
     private boolean isInsideDataRow(Node node) {
@@ -471,6 +477,15 @@ public class ManageInventoryView {
     public void showError(String message) {
         statusLabel.setStyle("-fx-text-fill: #B91C1C;");
         statusLabel.setText(message);
+    }
+
+    public void resetForScreenEntry() {
+        clearSelectedRow();
+        currentFormMode = FormMode.CREATE;
+        editingRowIndex = null;
+        clearFormFields();
+        statusLabel.setText("");
+        showTableSection();
     }
 
     private enum FormMode {
