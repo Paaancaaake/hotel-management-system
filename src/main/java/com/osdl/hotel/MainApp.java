@@ -137,6 +137,7 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.setMinWidth(1200);
         stage.setMinHeight(760);
+        stage.setOnCloseRequest(event -> dashboardController.onProjectClose());
         stage.show();
     }
 

@@ -1,4 +1,5 @@
 Single room	A compact room designed for solo travelers. It includes exactly one single bed, a work desk, a chair, a wardrobe, and an attached bathroom with standard amenities.	1	5000.0	5
-Double room	A standard room designed for two guests, featuring exactly one double bed. It includes bedside tables, a wardrobe, and a private bathroom.	2	8000.0	20
-Suite	A premium room with two separate areas: one bedroom with a king-size bed and one living room with a sofa set and dining table. It includes a wardrobe and a spacious bathroom.	3	12000.0	10
-Villa	A private standalone unit consisting of exactly two bedrooms (each with a king-size bed), one living room, one kitchen area, and one private bathroom. It includes a private outdoor space.	4	25000.0	5
+Double room	A standard room designed for two guests, featuring exactly one double bed. It includes bedside tables, a wardrobe, and a private bathroom.	2	8000.0	10
+Suite	A premium room with two separate areas: one bedroom with a king-size bed and one living room with a sofa set and dining table. It includes a wardrobe and a spacious bathroom.	3	12000.0	5
+Villa	A private standalone unit consisting of exactly two bedrooms (each with a king-size bed), one living room, one kitchen area, and one private bathroom. It includes a private outdoor space.	4	25000.0	3
+Presidential Villa	Large luxury villa with 3 bedrooms, each with 1 king-size bed and en-suite bathroom. Includes a separate living room, dining area, and fully equipped kitchen. Features a private pool, outdoor seating/terrace, and workspace. Equipped with smart TV, Wi-Fi, and climate control.	6	70000.0	1

@@ -1,6 +1,0 @@
-39e4b9f6-bc1c-4b76-9506-bf1aafb0c798	Double room	201	true
-f4cf03bb-5f78-455c-b229-cdbfc3417368	Single room	101	true
-f4cf03bb-5f78-455c-b229-cdbfc3417368	Double room	202	true
-f4cf03bb-5f78-455c-b229-cdbfc3417368	Double room	203	true
-f4cf03bb-5f78-455c-b229-cdbfc3417368	Suite	301	true
-f4cf03bb-5f78-455c-b229-cdbfc3417368	Suite	302	true

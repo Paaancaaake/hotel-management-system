@@ -8,20 +8,24 @@ import com.osdl.hotel.model.DashboardRoomTypeMetric;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class DashboardView {
 
-    private final VBox root;
+    private final ScrollPane root;
+    private final VBox content;
     private final DatePicker reportDatePicker;
     private final Button generateReportButton;
     private final Label statusLabel;
@@ -31,14 +35,26 @@ public class DashboardView {
     private final Label occupancyRateValue;
     private final Label revenueValue;
     private final Label revParValue;
+    private final Label adrValue;
+    private final VBox totalRoomsCard;
+    private final VBox bookedRoomsCard;
+    private final VBox occupancyRateCard;
+    private final VBox revenueCard;
+    private final VBox revParCard;
+    private final VBox adrCard;
+    private final VBox occupancySectionCard;
+    private final VBox revenueSectionCard;
 
-    private final VBox roomTypeRows;
+    private final FlowPane roomTypeCards;
     private final PieChart revenuePieChart;
+    private final Label chartEmptyState;
+    private final Pane revenueDiagramPane;
 
     private Consumer<LocalDate> generateReportHandler;
 
     public DashboardView() {
-        this.root = new VBox(14);
+        this.root = new ScrollPane();
+        this.content = new VBox(14);
         this.reportDatePicker = new DatePicker(LocalDate.now());
         this.generateReportButton = new Button("Generate Report");
         this.statusLabel = new Label();
@@ -46,25 +62,55 @@ public class DashboardView {
         this.totalRoomsValue = metricValueLabel("0");
         this.bookedRoomsValue = metricValueLabel("0");
         this.occupancyRateValue = metricValueLabel("0.00%");
-        this.revenueValue = metricValueLabel("0.00");
+        this.revenueValue = metricValueLabel("0.00 L");
         this.revParValue = metricValueLabel("0.00");
+        this.adrValue = metricValueLabel("0.00");
 
-        this.roomTypeRows = new VBox(0);
+        this.totalRoomsCard = metricCard("Total Rooms", totalRoomsValue);
+        this.bookedRoomsCard = metricCard("Booked Rooms", bookedRoomsValue);
+        this.occupancyRateCard = metricCard("Occupancy Rate", occupancyRateValue);
+        this.revenueCard = metricCard("Revenue (Lakhs)", revenueValue);
+        this.revParCard = metricCard("RevPAR", revParValue);
+        this.adrCard = metricCard("ADR", adrValue);
+        this.occupancySectionCard = new VBox();
+        this.revenueSectionCard = new VBox();
+
+        this.roomTypeCards = new FlowPane();
         this.revenuePieChart = new PieChart();
+        this.chartEmptyState = new Label("Revenue contribution appears after report generation.");
+        this.revenueDiagramPane = new Pane();
 
         configureLayout();
     }
 
     private void configureLayout() {
-        root.setPadding(new Insets(14, 0, 0, 0));
+        root.setFitToWidth(true);
+        root.setPannable(true);
+        root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        root.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        root.setStyle("-fx-background-color: transparent;"
+            + "-fx-background-insets: 0;"
+            + "-fx-padding: 0;"
+            + "-fx-border-color: transparent;");
+        root.setContent(content);
 
-        Label heading = new Label("Daily Dashboard Report");
-        heading.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        content.setPadding(new Insets(18, 4, 18, 4));
+        content.setStyle("-fx-background-color: linear-gradient(to bottom, #EEF6FF 0%, #F8FAFC 40%, #F1F5F9 100%);");
 
         HBox controls = new HBox(12);
         controls.setAlignment(Pos.CENTER_LEFT);
+        controls.setPadding(new Insets(12));
+        controls.setStyle("-fx-background-color: #FFFFFF;"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-radius: 14;"
+                + "-fx-border-color: #D6E4FF;"
+                + "-fx-border-width: 1;"
+                + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.12), 16, 0.2, 0, 4);");
 
+        Label dateLabel = new Label("Report Date");
+        dateLabel.setStyle("-fx-text-fill: #0F172A; -fx-font-size: 13px; -fx-font-weight: bold;");
         reportDatePicker.setPromptText("Select date");
+        reportDatePicker.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #BFDBFE; -fx-border-radius: 8; -fx-background-radius: 8;");
         generateReportButton.setStyle("-fx-background-color: #0F766E; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9 14 9 14;");
         generateReportButton.setOnAction(event -> {
             if (generateReportHandler != null) {
@@ -72,45 +118,63 @@ public class DashboardView {
             }
         });
 
-        controls.getChildren().addAll(new Label("Date"), reportDatePicker, generateReportButton);
+        Region controlsSpacer = new Region();
+        HBox.setHgrow(controlsSpacer, javafx.scene.layout.Priority.ALWAYS);
+        controls.getChildren().addAll(dateLabel, reportDatePicker, generateReportButton, controlsSpacer);
 
-        GridPane metricGrid = new GridPane();
-        metricGrid.setHgap(10);
-        metricGrid.setVgap(10);
+        Label occupancySectionTitle = sectionTitle("Occupancy Overview");
+        GridPane occupancyMetricGrid = new GridPane();
+        occupancyMetricGrid.setHgap(12);
+        occupancyMetricGrid.setVgap(12);
 
-        metricGrid.add(metricCard("Total Rooms", totalRoomsValue), 0, 0);
-        metricGrid.add(metricCard("Booked Rooms", bookedRoomsValue), 1, 0);
-        metricGrid.add(metricCard("Occupancy Rate", occupancyRateValue), 2, 0);
-        metricGrid.add(metricCard("Revenue", revenueValue), 0, 1);
-        metricGrid.add(metricCard("RevPAR", revParValue), 1, 1);
+        occupancyMetricGrid.add(totalRoomsCard, 0, 0);
+        occupancyMetricGrid.add(bookedRoomsCard, 1, 0);
+        occupancyMetricGrid.add(occupancyRateCard, 2, 0);
 
         VBox roomTypeSection = new VBox(8);
-        Label roomTypeHeading = new Label("Occupancy By Room Type");
-        roomTypeHeading.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        Label roomTypeHeading = sectionSubtitle("Occupancy By Room Type");
 
-        roomTypeRows.getChildren().add(buildRoomTypeHeaderRow());
-        ScrollPane roomTypeScroll = new ScrollPane(roomTypeRows);
-        roomTypeScroll.setFitToWidth(true);
-        roomTypeScroll.setPrefHeight(260);
-        roomTypeScroll.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8;");
+        roomTypeCards.setHgap(12);
+        roomTypeCards.setVgap(12);
+        roomTypeCards.setPadding(new Insets(2));
 
-        roomTypeSection.getChildren().addAll(roomTypeHeading, roomTypeScroll);
+        roomTypeSection.getChildren().addAll(roomTypeHeading, roomTypeCards);
+        configureSectionCard(occupancySectionCard, occupancySectionTitle, occupancyMetricGrid, roomTypeSection);
+
+        Label revenueSectionTitle = sectionTitle("Revenue Insights");
+        GridPane revenueMetricGrid = new GridPane();
+        revenueMetricGrid.setHgap(12);
+        revenueMetricGrid.setVgap(12);
+        revenueMetricGrid.add(revenueCard, 0, 0);
+        revenueMetricGrid.add(revParCard, 1, 0);
+        revenueMetricGrid.add(adrCard, 2, 0);
 
         VBox chartSection = new VBox(8);
-        Label chartHeading = new Label("Revenue Contribution By Room Type");
-        chartHeading.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #111827;");
 
-        revenuePieChart.setTitle("Revenue Split");
-        revenuePieChart.setLabelsVisible(true);
+        revenuePieChart.setTitle("");
+        revenuePieChart.setLabelsVisible(false);
         revenuePieChart.setLegendVisible(true);
-        revenuePieChart.setPrefHeight(300);
+        revenuePieChart.setPrefHeight(460);
+        revenuePieChart.setPrefWidth(520);
+        revenuePieChart.setLayoutX(20);
+        revenuePieChart.setLayoutY(20);
 
-        chartSection.getChildren().addAll(chartHeading, revenuePieChart);
+        revenueDiagramPane.setPrefSize(900, 520);
+        revenueDiagramPane.getChildren().setAll(revenuePieChart);
+        chartEmptyState.setStyle("-fx-text-fill: #64748B; -fx-font-size: 13px;");
+
+        chartSection.getChildren().addAll(revenueDiagramPane, chartEmptyState);
+        configureSectionCard(revenueSectionCard, revenueSectionTitle, revenueMetricGrid, chartSection);
 
         statusLabel.setWrapText(true);
+        statusLabel.setStyle("-fx-padding: 4 4 0 4;");
 
-        root.getChildren().addAll(heading, controls, metricGrid, roomTypeSection, chartSection, statusLabel);
-        VBox.setVgrow(roomTypeSection, Priority.NEVER);
+        content.getChildren().addAll(
+                controls,
+                occupancySectionCard,
+                revenueSectionCard,
+                statusLabel
+        );
 
         clearReport();
     }
@@ -120,9 +184,14 @@ public class DashboardView {
         titleLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #334155; -fx-font-weight: bold;");
 
         VBox card = new VBox(6, titleLabel, valueLabel);
-        card.setPadding(new Insets(10));
+        card.setPadding(new Insets(12));
         card.setPrefWidth(230);
-        card.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-background-radius: 10; -fx-border-radius: 10;");
+        card.setStyle("-fx-background-color: linear-gradient(to bottom right, #F8FAFC, #E2E8F0);"
+            + "-fx-border-color: #94A3B8;"
+                + "-fx-background-radius: 12;"
+                + "-fx-border-radius: 12;"
+                + "-fx-border-width: 1;"
+                + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 10, 0.15, 0, 2);");
         return card;
     }
 
@@ -132,43 +201,49 @@ public class DashboardView {
         return label;
     }
 
-    private HBox buildRoomTypeHeaderRow() {
-        HBox row = new HBox();
-        row.setStyle("-fx-background-color: #E2E8F0; -fx-border-color: #CBD5E1;");
-        row.getChildren().addAll(
-                roomTypeCell("Room Type", 190, true),
-                roomTypeCell("Total", 80, true),
-                roomTypeCell("Booked", 90, true),
-                roomTypeCell("Occupancy %", 120, true),
-                roomTypeCell("Revenue", 140, true)
-        );
-        return row;
+    private VBox roomTypeOccupancyCard(DashboardRoomTypeMetric metric) {
+        Label name = new Label(metric.getRoomTypeName());
+        name.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+
+        Label total = new Label("Total Rooms: " + metric.getTotalRooms());
+        Label booked = new Label("Booked Rooms: " + metric.getBookedRooms());
+        Label occupancy = new Label("Occupancy: " + formatPercent(metric.getOccupancyRate()));
+
+        total.setStyle("-fx-font-size: 13px; -fx-text-fill: #1F2937;");
+        booked.setStyle("-fx-font-size: 13px; -fx-text-fill: #1F2937;");
+        occupancy.setStyle("-fx-font-size: 13px; -fx-text-fill: #1F2937;");
+
+        VBox card = new VBox(6, name, total, booked, occupancy);
+        card.setPadding(new Insets(12));
+        card.setPrefWidth(230);
+        applyOccupancyThemeToCard(card, metric.getOccupancyRate());
+        return card;
     }
 
-    private HBox buildRoomTypeDataRow(DashboardRoomTypeMetric metric, int rowIndex) {
-        HBox row = new HBox();
-        String background = rowIndex % 2 == 0 ? "#FFFFFF" : "#F8FAFC";
-        row.setStyle("-fx-background-color: " + background + "; -fx-border-color: #E2E8F0;");
-
-        row.getChildren().addAll(
-                roomTypeCell(metric.getRoomTypeName(), 190, false),
-                roomTypeCell(String.valueOf(metric.getTotalRooms()), 80, false),
-                roomTypeCell(String.valueOf(metric.getBookedRooms()), 90, false),
-                roomTypeCell(formatPercent(metric.getOccupancyRate()), 120, false),
-                roomTypeCell(formatMoney(metric.getRevenue()), 140, false)
-        );
-        return row;
-    }
-
-    private Label roomTypeCell(String text, double width, boolean header) {
+    private Label sectionTitle(String text) {
         Label label = new Label(text);
-        label.setMinWidth(width);
-        label.setPrefWidth(width);
-        label.setPadding(new Insets(10, 8, 10, 8));
-        label.setStyle(header
-                ? "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #111827;"
-                : "-fx-font-size: 13px; -fx-text-fill: #1F2937;");
+        label.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
         return label;
+    }
+
+    private Label sectionSubtitle(String text) {
+        Label label = new Label(text);
+        label.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1E293B;");
+        return label;
+    }
+
+    private void configureSectionCard(VBox card, Label title, Node... children) {
+        card.getChildren().clear();
+        card.setSpacing(12);
+        card.setPadding(new Insets(14));
+        card.setStyle("-fx-background-color: #FFFFFF;"
+                + "-fx-border-color: #DBEAFE;"
+                + "-fx-border-width: 1;"
+                + "-fx-background-radius: 16;"
+                + "-fx-border-radius: 16;"
+                + "-fx-effect: dropshadow(gaussian, rgba(30, 41, 59, 0.1), 14, 0.16, 0, 4);");
+        card.getChildren().add(title);
+        card.getChildren().addAll(children);
     }
 
     public Parent getRoot() {
@@ -179,17 +254,33 @@ public class DashboardView {
         this.generateReportHandler = generateReportHandler;
     }
 
+    public void refreshForScreenSwitch() {
+        reportDatePicker.setValue(null);
+        clearReport();
+        root.setVvalue(0);
+    }
+
+    public void clearForProjectClose() {
+        refreshForScreenSwitch();
+    }
+
     public void renderReport(DashboardReport report) {
+        occupancySectionCard.setManaged(true);
+        occupancySectionCard.setVisible(true);
+        revenueSectionCard.setManaged(true);
+        revenueSectionCard.setVisible(true);
+
         totalRoomsValue.setText(String.valueOf(report.getTotalRooms()));
         bookedRoomsValue.setText(String.valueOf(report.getBookedRooms()));
         occupancyRateValue.setText(formatPercent(report.getOccupancyRate()));
-        revenueValue.setText(formatMoney(report.getRevenue()));
+        revenueValue.setText(formatLakhs(report.getRevenue()));
         revParValue.setText(formatMoney(report.getRevPar()));
+        adrValue.setText(formatMoney(report.getAdr()));
+        applyThemeToSummaryCards(report.getOccupancyRate());
 
-        roomTypeRows.getChildren().setAll(buildRoomTypeHeaderRow());
-        for (int index = 0; index < report.getRoomTypeMetrics().size(); index++) {
-            DashboardRoomTypeMetric metric = report.getRoomTypeMetrics().get(index);
-            roomTypeRows.getChildren().add(buildRoomTypeDataRow(metric, index));
+        roomTypeCards.getChildren().clear();
+        for (DashboardRoomTypeMetric metric : report.getRoomTypeMetrics()) {
+            roomTypeCards.getChildren().add(roomTypeOccupancyCard(metric));
         }
 
         revenuePieChart.getData().clear();
@@ -197,11 +288,20 @@ public class DashboardView {
             if (metric.getRevenue() <= 0.0) {
                 continue;
             }
-            revenuePieChart.getData().add(new PieChart.Data(metric.getRoomTypeName(), metric.getRevenue()));
+            PieChart.Data slice = new PieChart.Data(metric.getRoomTypeName(), metric.getRevenue());
+            revenuePieChart.getData().add(slice);
         }
 
         if (revenuePieChart.getData().isEmpty()) {
             revenuePieChart.getData().add(new PieChart.Data("No Revenue", 1));
+            chartEmptyState.setVisible(true);
+            chartEmptyState.setManaged(true);
+            revenueDiagramPane.getChildren().setAll(revenuePieChart);
+        } else {
+            chartEmptyState.setVisible(false);
+            chartEmptyState.setManaged(false);
+            revenueDiagramPane.getChildren().setAll(revenuePieChart);
+            addPercentageTooltips(report);
         }
 
         statusLabel.setStyle("-fx-text-fill: #065F46; -fx-font-weight: bold;");
@@ -209,21 +309,35 @@ public class DashboardView {
     }
 
     public void clearReport() {
+        occupancySectionCard.setManaged(false);
+        occupancySectionCard.setVisible(false);
+        revenueSectionCard.setManaged(false);
+        revenueSectionCard.setVisible(false);
+
         totalRoomsValue.setText("0");
         bookedRoomsValue.setText("0");
         occupancyRateValue.setText("0.00%");
-        revenueValue.setText("0.00");
+        revenueValue.setText("0.00 L");
         revParValue.setText("0.00");
+        adrValue.setText("0.00");
+        applyThemeToSummaryCards(0.0);
 
-        roomTypeRows.getChildren().setAll(buildRoomTypeHeaderRow());
+        roomTypeCards.getChildren().clear();
 
         revenuePieChart.getData().clear();
         revenuePieChart.getData().add(new PieChart.Data("No Revenue", 1));
+        revenueDiagramPane.getChildren().setAll(revenuePieChart);
+        chartEmptyState.setVisible(true);
+        chartEmptyState.setManaged(true);
 
         statusLabel.setText("");
     }
 
     public void showError(String message) {
+        occupancySectionCard.setManaged(false);
+        occupancySectionCard.setVisible(false);
+        revenueSectionCard.setManaged(false);
+        revenueSectionCard.setVisible(false);
         statusLabel.setStyle("-fx-text-fill: #991B1B; -fx-font-weight: bold;");
         statusLabel.setText(message);
     }
@@ -234,5 +348,69 @@ public class DashboardView {
 
     private String formatMoney(double value) {
         return String.format("%.2f", value);
+    }
+
+    private String formatLakhs(double value) {
+        return String.format("%.2f L", value / 100000.0);
+    }
+
+    private void applyThemeToSummaryCards(double occupancyRate) {
+        applyDefaultThemeToCard(totalRoomsCard);
+        applyDefaultThemeToCard(bookedRoomsCard);
+        applyOccupancyThemeToCard(occupancyRateCard, occupancyRate);
+        applyDefaultThemeToCard(revenueCard);
+        applyDefaultThemeToCard(revParCard);
+    }
+
+    private void applyDefaultThemeToCard(VBox card) {
+        card.setStyle("-fx-background-color: linear-gradient(to bottom right, #F8FAFC, #E2E8F0);"
+                + "-fx-border-color: #94A3B8;"
+                + "-fx-background-radius: 12;"
+                + "-fx-border-radius: 12;"
+                + "-fx-border-width: 1;"
+                + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 10, 0.15, 0, 2);");
+    }
+
+    private void applyOccupancyThemeToCard(VBox card, double occupancyRate) {
+        String gradient;
+        String border;
+
+        if (occupancyRate < 50.0) {
+            gradient = "linear-gradient(to bottom right, #FFF1F2, #FEE2E2)";
+            border = "#FCA5A5";
+        } else if (occupancyRate <= 75.0) {
+            gradient = "linear-gradient(to bottom right, #FFFBEB, #FEF3C7)";
+            border = "#FCD34D";
+        } else {
+            gradient = "linear-gradient(to bottom right, #ECFDF5, #D1FAE5)";
+            border = "#86EFAC";
+        }
+
+        card.setStyle("-fx-background-color: " + gradient + ";"
+                + "-fx-border-color: " + border + ";"
+                + "-fx-background-radius: 12;"
+                + "-fx-border-radius: 12;"
+                + "-fx-border-width: 1.2;"
+                + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 10, 0.15, 0, 2);");
+    }
+
+    private void addPercentageTooltips(DashboardReport report) {
+        double totalRevenue = report.getRevenue();
+        
+        for (PieChart.Data data : revenuePieChart.getData()) {
+            if (data.getNode() == null) {
+                continue;
+            }
+            if ("No Revenue".equals(data.getName())) {
+                continue;
+            }
+            
+            double percentage = totalRevenue == 0.0 ? 0.0 : (data.getPieValue() * 100.0) / totalRevenue;
+            javafx.scene.control.Tooltip tooltip = new javafx.scene.control.Tooltip(
+                String.format("%s: %.1f%%", data.getName(), percentage)
+            );
+            tooltip.setShowDelay(javafx.util.Duration.millis(300));
+            javafx.scene.control.Tooltip.install(data.getNode(), tooltip);
+        }
     }
 }

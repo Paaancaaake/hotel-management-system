@@ -69,6 +69,7 @@ public class DashboardService {
 
         double occupancyRate = totalRooms == 0 ? 0.0 : percentage(bookedRooms, totalRooms);
         double revPar = totalRooms == 0 ? 0.0 : totalRevenue / totalRooms;
+        double adr = bookedRooms == 0 ? 0.0 : totalRevenue / bookedRooms;
 
         return new DashboardReport(
                 reportDate,
@@ -77,6 +78,7 @@ public class DashboardService {
                 occupancyRate,
                 totalRevenue,
                 revPar,
+                adr,
                 roomTypeMetrics
         );
     }
@@ -90,9 +92,7 @@ public class DashboardService {
         if (bookedRooms <= 0) {
             return 0.0;
         }
-        double subtotal = roomType.getPrice() * bookedRooms;
-        double taxRate = roomType.getPrice() >= 7500 ? 0.18 : 0.05;
-        return subtotal + (subtotal * taxRate);
+        return roomType.getPrice() * bookedRooms;
     }
 
     private double percentage(int part, int whole) {

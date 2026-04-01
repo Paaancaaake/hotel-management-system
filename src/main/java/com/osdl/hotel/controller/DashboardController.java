@@ -30,8 +30,12 @@ public class DashboardController {
     }
 
     public void showDashboardScreen() {
+        dashboardView.refreshForScreenSwitch();
         mainLayoutView.showScreen("Dashboard", dashboardView.getRoot());
-        generateReport(LocalDate.now());
+    }
+
+    public void onProjectClose() {
+        dashboardView.clearForProjectClose();
     }
 
     private void generateReport(LocalDate reportDate) {

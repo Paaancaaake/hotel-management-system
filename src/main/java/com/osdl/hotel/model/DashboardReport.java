@@ -11,6 +11,7 @@ public class DashboardReport {
     private final double occupancyRate;
     private final double revenue;
     private final double revPar;
+    private final double adr;
     private final List<DashboardRoomTypeMetric> roomTypeMetrics;
 
     public DashboardReport(
@@ -20,6 +21,7 @@ public class DashboardReport {
             double occupancyRate,
             double revenue,
             double revPar,
+            double adr,
             List<DashboardRoomTypeMetric> roomTypeMetrics
     ) {
         this.reportDate = reportDate;
@@ -28,6 +30,7 @@ public class DashboardReport {
         this.occupancyRate = occupancyRate;
         this.revenue = revenue;
         this.revPar = revPar;
+        this.adr = adr;
         this.roomTypeMetrics = roomTypeMetrics;
     }
 
@@ -53,6 +56,10 @@ public class DashboardReport {
 
     public double getRevPar() {
         return revPar;
+    }
+
+    public double getAdr() {
+        return adr;
     }
 
     public List<DashboardRoomTypeMetric> getRoomTypeMetrics() {
