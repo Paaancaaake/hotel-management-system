@@ -1,0 +1,4 @@
+admin	admin123	ADMIN
+employee1	abc	RECEPTIONIST
+employee2	abc	RECEPTIONIST
+employee3	abc	RECEPTIONIST

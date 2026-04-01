@@ -254,6 +254,14 @@ public class DashboardView {
         this.generateReportHandler = generateReportHandler;
     }
 
+    public void setReportGenerationInProgress(boolean inProgress) {
+        generateReportButton.setDisable(inProgress);
+        if (inProgress) {
+            statusLabel.setStyle("-fx-text-fill: #1D4ED8; -fx-font-weight: bold;");
+            statusLabel.setText("Generating report...");
+        }
+    }
+
     public void refreshForScreenSwitch() {
         reportDatePicker.setValue(null);
         clearReport();

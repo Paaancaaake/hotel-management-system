@@ -5,8 +5,10 @@ public enum SidebarOption {
     MANAGE_BOOKING("Manage Booking"),
     CHECK_IN("Check In"),
     CHECK_OUT("Check Out"),
+    MANAGE_RECEPTIONISTS("Manage Employees"),
     MANAGE_INVENTORY("Manage Inventory"),
-    DASHBOARD("Dashboard");
+    DASHBOARD("Dashboard"),
+    LOGOUT("Logout");
 
     private final String displayName;
 

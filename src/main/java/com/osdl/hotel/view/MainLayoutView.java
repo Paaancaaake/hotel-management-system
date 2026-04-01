@@ -2,6 +2,7 @@ package com.osdl.hotel.view;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import com.osdl.hotel.model.SidebarOption;
@@ -22,7 +23,6 @@ import javafx.scene.text.FontWeight;
 public class MainLayoutView {
 
     private static final double SIDEBAR_WIDTH = 250;
-    private static final String LANDING_IMAGE_PATH = "/images/landing-photo.png";
     private static final Insets CONTENT_PADDING = new Insets(26, 30, 26, 30);
 
     private final BorderPane root;
@@ -31,6 +31,7 @@ public class MainLayoutView {
     private final Label placeholderLabel;
     private final VBox contentBody;
     private final Map<SidebarOption, Button> optionButtons;
+    private VBox sidebar;
     private Consumer<SidebarOption> navigationHandler;
 
     public MainLayoutView() {
@@ -51,7 +52,7 @@ public class MainLayoutView {
 
     // The sidebar has fixed width and no collapse/close control, so it stays open permanently.
     private VBox buildPermanentSidebar() {
-        VBox sidebar = new VBox(10);
+        sidebar = new VBox(10);
         sidebar.setPadding(new Insets(24, 16, 24, 16));
         sidebar.setStyle("-fx-background-color: #1F2937;");
 
@@ -105,7 +106,7 @@ public class MainLayoutView {
 
         contentBody.getChildren().clear();
         contentBody.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        applyLandingBackground();
+        contentBody.setStyle("-fx-background-color: #E5E7EB;");
         VBox.setVgrow(contentBody, Priority.ALWAYS);
 
         contentArea.getChildren().addAll(contentTitle, contentBody);
@@ -120,6 +121,22 @@ public class MainLayoutView {
         this.navigationHandler = navigationHandler;
     }
 
+    public void setSidebarVisible(boolean visible) {
+        if (sidebar == null) {
+            return;
+        }
+        sidebar.setVisible(visible);
+        sidebar.setManaged(visible);
+    }
+
+    public void setVisibleOptions(Set<SidebarOption> visibleOptions) {
+        optionButtons.forEach((option, button) -> {
+            boolean isVisible = visibleOptions.contains(option);
+            button.setVisible(isVisible);
+            button.setManaged(isVisible);
+        });
+    }
+
     public void showScreenTitle(String title) {
         contentTitle.setText(title);
     }
@@ -131,6 +148,22 @@ public class MainLayoutView {
         contentArea.setPadding(CONTENT_PADDING);
         contentBody.setStyle("");
         contentBody.getChildren().setAll(contentNode);
+    }
+
+    public void showImmersiveScreen(Node contentNode) {
+        contentTitle.setManaged(false);
+        contentTitle.setVisible(false);
+        contentArea.setPadding(Insets.EMPTY);
+        contentBody.setStyle("");
+        contentBody.setAlignment(Pos.TOP_LEFT);
+        contentBody.setFillWidth(true);
+        if (contentNode instanceof Region region) {
+            region.setMaxWidth(Double.MAX_VALUE);
+            region.setMaxHeight(Double.MAX_VALUE);
+            VBox.setVgrow(region, Priority.ALWAYS);
+        }
+        contentBody.getChildren().setAll(contentNode);
+        clearActiveOption();
     }
 
     public void showPlaceholderMessage(String title, String message) {
@@ -148,7 +181,7 @@ public class MainLayoutView {
         contentTitle.setVisible(false);
         contentArea.setPadding(Insets.EMPTY);
         contentBody.getChildren().clear();
-        applyLandingBackground();
+        contentBody.setStyle("-fx-background-color: #E5E7EB;");
         clearActiveOption();
     }
 
@@ -164,22 +197,6 @@ public class MainLayoutView {
 
     private void clearActiveOption() {
         optionButtons.values().forEach(button -> button.setStyle(inactiveStyle()));
-    }
-
-    private void applyLandingBackground() {
-        String resource = getClass().getResource(LANDING_IMAGE_PATH) == null
-                ? ""
-                : getClass().getResource(LANDING_IMAGE_PATH).toExternalForm();
-        if (resource.isBlank()) {
-            contentBody.setStyle("-fx-background-color: #E5E7EB;");
-            return;
-        }
-
-        contentBody.setStyle("-fx-background-image: url('" + resource + "');"
-                + "-fx-background-size: cover;"
-                + "-fx-background-repeat: no-repeat;"
-                + "-fx-background-position: center center;"
-            + "-fx-background-color: #E5E7EB;");
     }
 
     private String inactiveStyle() {

@@ -6,12 +6,15 @@ import com.osdl.hotel.controller.CheckInController;
 import com.osdl.hotel.controller.CheckOutController;
 import com.osdl.hotel.controller.DashboardController;
 import com.osdl.hotel.controller.InventoryController;
+import com.osdl.hotel.controller.LoginController;
 import com.osdl.hotel.controller.MakeBookingController;
 import com.osdl.hotel.controller.ManageBookingController;
+import com.osdl.hotel.controller.ManageReceptionistsController;
 import com.osdl.hotel.controller.NavigationController;
 import com.osdl.hotel.repository.BookingFileRepository;
 import com.osdl.hotel.repository.RoomOccupancyFileRepository;
 import com.osdl.hotel.repository.RoomTypeFileRepository;
+import com.osdl.hotel.service.AuthService;
 import com.osdl.hotel.service.BookingService;
 import com.osdl.hotel.service.CheckInService;
 import com.osdl.hotel.service.CheckOutService;
@@ -23,10 +26,12 @@ import com.osdl.hotel.view.CheckInView;
 import com.osdl.hotel.view.CheckOutView;
 import com.osdl.hotel.view.CustomerDetailsView;
 import com.osdl.hotel.view.DashboardView;
+import com.osdl.hotel.view.LoginView;
 import com.osdl.hotel.view.MainLayoutView;
 import com.osdl.hotel.view.MakeBookingView;
 import com.osdl.hotel.view.ManageBookingView;
 import com.osdl.hotel.view.ManageInventoryView;
+import com.osdl.hotel.view.ManageReceptionistsView;
 
 import javafx.application.Application;
 import javafx.geometry.Rectangle2D;
@@ -114,6 +119,14 @@ public class MainApp extends Application {
             manageInventoryView
         );
 
+        AuthService authService = new AuthService();
+        ManageReceptionistsView manageReceptionistsView = new ManageReceptionistsView();
+        ManageReceptionistsController manageReceptionistsController = new ManageReceptionistsController(
+            authService,
+            mainLayoutView,
+            manageReceptionistsView
+        );
+
         NavigationController navigationController = new NavigationController(
             navigationService,
             mainLayoutView,
@@ -122,11 +135,22 @@ public class MainApp extends Application {
             makeBookingController,
             manageBookingController,
             checkInController,
-            checkOutController
+            checkOutController,
+            manageReceptionistsController
+        );
+
+        LoginView loginView = new LoginView();
+        LoginController loginController = new LoginController(
+            authService,
+            navigationService,
+            navigationController,
+            mainLayoutView,
+            loginView
         );
 
         mainLayoutView.setNavigationHandler(navigationController::onOptionSelected);
-        navigationController.initializeDefaultView();
+        navigationController.setLogoutHandler(loginController::showLoginScreen);
+        loginController.showLoginScreen();
 
         Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
         double startWidth = Math.min(LAPTOP_16_WIDTH, visualBounds.getWidth() * 0.98);

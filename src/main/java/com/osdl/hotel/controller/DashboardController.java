@@ -7,6 +7,8 @@ import com.osdl.hotel.service.DashboardService;
 import com.osdl.hotel.view.DashboardView;
 import com.osdl.hotel.view.MainLayoutView;
 
+import javafx.concurrent.Task;
+
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -39,13 +41,34 @@ public class DashboardController {
     }
 
     private void generateReport(LocalDate reportDate) {
-        try {
-            DashboardReport report = dashboardService.generateDailyReport(reportDate);
-            dashboardView.renderReport(report);
-        } catch (IllegalArgumentException exception) {
-            dashboardView.showError(exception.getMessage());
-        } catch (RuntimeException exception) {
-            dashboardView.showError("Failed to generate dashboard report: " + exception.getMessage());
-        }
+        dashboardView.setReportGenerationInProgress(true);
+
+        Task<DashboardReport> generateReportTask = new Task<>() {
+            @Override
+            protected DashboardReport call() {
+                return dashboardService.generateDailyReport(reportDate);
+            }
+        };
+
+        generateReportTask.setOnSucceeded(event -> {
+            dashboardView.setReportGenerationInProgress(false);
+            dashboardView.renderReport(generateReportTask.getValue());
+        });
+
+        generateReportTask.setOnFailed(event -> {
+            dashboardView.setReportGenerationInProgress(false);
+
+            Throwable exception = generateReportTask.getException();
+            if (exception instanceof IllegalArgumentException illegalArgumentException) {
+                dashboardView.showError(illegalArgumentException.getMessage());
+            } else {
+                String message = exception == null ? "Unknown error" : exception.getMessage();
+                dashboardView.showError("Failed to generate dashboard report: " + message);
+            }
+        });
+
+        Thread worker = new Thread(generateReportTask, "dashboard-report-worker");
+        worker.setDaemon(true);
+        worker.start();
     }
 }
